@@ -1,0 +1,42 @@
+# Changelog
+
+## V1.04.000 — 09/12/2026 19:15
+- Módulo de **Filmes** completo: `IFilmeRepository`, `FilmeRepository`, `FilmeDTO` e `FilmeController` (CRUD, 409 no DELETE com sessões, upload e remoção do pôster em `wwwroot/imagens`).
+- `Program.cs`: registra o `IFilmeRepository` e liga o `app.UseStaticFiles()`.
+- Permissões: só as rotas **DELETE** pedem ADMIN; `POST /api/Usuario` agora é aberto. `ROTAS.md`, README e coleção do Postman atualizados.
+
+## V1.03.004 — 08/12/2026 19:30
+- `ROTAS.md`: dica no bloco Admin reaproveitando a busca e a conversão da reserva em `GET /api/admin/reservas`.
+
+## V1.03.003 — 08/12/2026 19:30
+- `ROTAS.md`: exemplo de busca (`Include`/`ThenInclude`) e conversão da reserva para `ReservaCompletaDTO`, validado contra os Models.
+
+## V1.03.002 — 08/12/2026 19:30
+- `ROTAS.md`: seção "DTO ou Model?" explicando quando o DTO é obrigatório, e em cada bloco o motivo e o código de referência dos DTOs (validado contra os Models do scaffold), mais o exemplo de conversão da sessão.
+
+## V1.03.001 — 08/12/2026 19:15
+- `docs/CineSenai_Rotas_Completas.postman_collection.json`: uma request para cada rota do `ROTAS.md`, com body de exemplo, teste de status e ids salvos em variáveis.
+
+## V1.03.000 — 08/12/2026 19:05
+- `ROTAS.md`: mapa das 26 rotas que o front espera (Auth, Filmes, Avaliações, Salas, Sessões, Reservas, Admin), com arquivos a criar, bodies e respostas.
+- `AuthController` (`/api/auth/login` e `/api/auth/cadastro`) devolvendo `{ token, nome, cargo }`; substitui o `LoginController`.
+- Cargos padronizados em `ADMIN` / `USUARIO`; cadastro público sempre `USUARIO`; `POST /api/Usuario` agora só ADMIN.
+- Erros no formato `{ mensagem }` que o front exibe.
+- README e coleção do Postman atualizados.
+
+## V1.02.000 — 08/12/2026 18:52
+- Pasta `postman/` com a coleção `CineSenai.postman_collection.json`: cadastro, login (salva o token) e CRUD de Usuário com testes.
+
+## V1.01.000 — 08/12/2026 18:50
+- Models e `CineSenaiContext` gerados pelo scaffold do banco CineSenai (7 tabelas).
+- CRUD de Usuário adaptado à tabela `usuarios` (`Id`, `SenhaHash`, `Cargo`, `CriadoEm`).
+- Senha gravada como hash (`PasswordHasher`, nativo do ASP.NET) e conferida no login.
+- Exclusão restrita ao cargo `admin`; retorna 409 se o usuário tiver reservas/avaliações.
+- Removidos `Models/Usuario.cs` e `sql/usuario.sql` provisórios; README atualizado (inclui `dotnet restore`).
+
+## V1.00.000 — 08/12/2026 13:10
+- Projeto base `API_CINESENAI` (.NET 10) criado a partir da API_ESCOLA_NOVO.
+- JWT (login com claims `id` e `tipo`) e Swagger com botão Authorize.
+- CRUD de exemplo de Usuário (Interface → Repository → Controller) com DTOs sem senha na resposta.
+- `CineSenaiContext` e `Models/Usuario` provisórios, a serem substituídos pelo scaffold do banco CineSenai.
+- Script `sql/usuario.sql` e README para os alunos.

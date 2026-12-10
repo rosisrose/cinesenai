@@ -1,0 +1,16 @@
+@host = http://localhost:5046
+
+### Login
+POST {{host}}/api/login
+Content-Type: application/json
+
+{
+  "email": "admin@cinesenai.com",
+  "senha": "123456"
+}
+
+### Listar usuários (cole o token)
+GET {{host}}/api/usuario
+Authorization: Bearer COLE_O_TOKEN_AQUI
+
+###

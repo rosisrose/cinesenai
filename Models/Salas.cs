@@ -1,0 +1,21 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace API_CINESENAI.Models;
+
+public partial class Salas
+{
+    public Guid Id { get; set; }
+
+    public string Nome { get; set; } = null!;
+
+    public byte Fileiras { get; set; }
+
+    public byte AssentosPorFileira { get; set; }
+
+    public short TotalAssentos { get; set; }
+
+ 
+
+    public virtual ICollection<Sessoes> Sessoes { get; set; } = new List<Sessoes>();
+}
