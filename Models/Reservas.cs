@@ -21,5 +21,5 @@ public partial class Reservas
 
     public virtual Usuarios Usuario { get; set; } = null!;
 
-
+    public virtual ICollection<Assentos> Assento { get; set; } = new List<Assentos>();
 }

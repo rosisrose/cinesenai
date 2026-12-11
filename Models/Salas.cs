@@ -13,9 +13,9 @@ public partial class Salas
 
     public byte AssentosPorFileira { get; set; }
 
-    public short TotalAssentos { get; set; }
+    public byte? TotalAssentos { get; set; }
 
- 
+    public virtual ICollection<Assentos> Assentos { get; set; } = new List<Assentos>();
 
     public virtual ICollection<Sessoes> Sessoes { get; set; } = new List<Sessoes>();
 }

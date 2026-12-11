@@ -45,6 +45,7 @@ builder.Services.AddDbContext<CineSenaiContext>(options =>
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IFilmeRepository, FilmeRepository>();
 builder.Services.AddScoped<IAvaliacoesRepository, AvaliacoesRepository>();
+builder.Services.AddScoped<ISessoesRepository, SessoesRepository>();
 
 // JWT: ensina a API a conferir o token
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -61,6 +62,11 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             RoleClaimType = "tipo" // [Authorize(Roles = "Admin")] lê a claim "tipo"
         };
     });
+
+    builder.Services.AddDbContext<CineSenaiContext>(
+        options => options.UseSqlServer(
+        builder.Configuration.GetConnectionString(
+        "DefaultConnection")));
 
 var app = builder.Build();
 
