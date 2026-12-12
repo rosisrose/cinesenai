@@ -45,6 +45,7 @@ namespace API_CINESENAI.Repositories
                 sessaoBuscada.SalaId = sessao.SalaId;
 
                 sessaoBuscada.Inicio = sessao.Inicio;
+                sessaoBuscada.Fim = sessao.Fim;
                 sessaoBuscada.Preco = sessao.Preco;
 
                 _context.SaveChanges();

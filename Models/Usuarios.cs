@@ -15,7 +15,7 @@ public partial class Usuarios
 
     public string Cpf { get; set; } = null!;
 
-    public string Senha { get; set; } = null!;
+    public string SenhaHash { get; set; } = null!;
 
     public string? Tipo { get; set; }
 

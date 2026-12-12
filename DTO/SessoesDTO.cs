@@ -1,7 +1,7 @@
 ﻿namespace API_CINESENAI.DTO
 {
-    namespace API_CINESENAI.DTO
-    {
+    
+    
         public class SessoesDTO
         {
             public Guid FilmeId { get; set; }
@@ -15,4 +15,4 @@
             public decimal Preco { get; set; }
         }
     }
-}
+

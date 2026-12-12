@@ -1,8 +1,8 @@
 ﻿using API_CINESENAI.Contexts;
 using API_CINESENAI.DTO;
-using API_CINESENAI.DTO.API_CINESENAI.DTO;
 using API_CINESENAI.Interfaces;
 using API_CINESENAI.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API_CINESENAI.Controllers
@@ -16,26 +16,26 @@ namespace API_CINESENAI.Controllers
 
 
     {
-        private readonly CineSenaiContext _context;
+        private readonly ISessoesRepository _repository;
 
-        public SessoesController(CineSenaiContext context)
+        public SessoesController(ISessoesRepository repository)
         {
-            _context = context;
+            _repository = repository;
         }
-       
+
 
         // GET: api/sesssões
         [HttpGet]
         public IActionResult ListarTodos()
         {
-            return Ok(_context.Sessoes.ToList());
+            return Ok(_repository.Listar().Select(Respostas));
         }
 
         // GET: api/sessoes/{id}
         [HttpGet("{id:guid}")]
         public IActionResult BuscarPorId(Guid id)
         {
-            var sessao = _context.Sessoes.Find(id);
+            var sessao = _repository.BuscarPorId(id);
 
             if (sessao == null)
                 return NotFound("Sessão não encontrada.");
@@ -43,28 +43,47 @@ namespace API_CINESENAI.Controllers
             return Ok(sessao);
 
         }
+
+        // GET - Buscar sessões por filme
+        [HttpGet("filme/{filmeId:guid}")]
+        public IActionResult BuscarPorFilme(Guid filmeId)
+        {
+            return Ok(_repository
+                .BuscarPorFilme(filmeId)
+                .Select(Respostas));
+        }
+
+        // GET - Próximas sessões
+        [HttpGet("proximas")]
+        public IActionResult ProximasSessoes()
+        {
+            return Ok(_repository
+                .ProximasSessoes()
+                .Select(Respostas));
+
+        }
+
         // POST - Cadastrar sessão
         [HttpPost]
-        public IActionResult Post(SessoesDTO dto)
+        [Authorize(Roles = "ADMIN")]
+        public IActionResult Cadastrar(SessoesDTO dto)
         {
             if (dto.Inicio <= DateTime.UtcNow)
             {
-                return BadRequest(
-                    "A sessão deve possuir uma data futura.");
+                return BadRequest("A sessão deve possuir uma data futura.");
             }
 
             if (dto.Fim <= dto.Inicio)
             {
-                return BadRequest(
-                    "O horário final deve ser maior que o inicial.");
+                return BadRequest("O horário final deve ser maior que o inicial.");
             }
 
-            if (!_SessoesRepository.FilmeExiste(dto.FilmeId))
+            if (!_repository.FilmeExiste(dto.FilmeId))
             {
                 return BadRequest("Filme não encontrado.");
             }
 
-            if (!_SessoesRepositoryrepository.SalaExiste(dto.SalaId))
+            if (!_repository.SalaExiste(dto.SalaId))
             {
                 return BadRequest("Sala não encontrada.");
             }
@@ -81,125 +100,109 @@ namespace API_CINESENAI.Controllers
                 SalaId = dto.SalaId,
                 Inicio = dto.Inicio,
                 Fim = dto.Fim,
-                Preco = dto.Preco
+                Preco = 0
             };
 
-            _SessoesRepository.Cadastrar(sessao);
-
-            return CreatedAtAction(
-                nameof(BuscarPorId),
-                new { id = sessao.Id }
-               
-            );
-        }
-
-
-
-        // GET: api/sessão/IDfilme/
-        [HttpGet("filme/{filmeId:guid}")]
-        public IActionResult BuscarPorFilme(Guid id)
-        {
-            var sessoes = _context.Sessoes
-                .Where(s => s.FilmeId == id)
-                .OrderBy(s => s.Inicio)
-                 .ToList();
-
-            return Ok(sessoes);
-        }
-
-        // GET: api/sessoes/proximo
-        [HttpGet("proximas")]
-        public IActionResult ProximoSessoes()
-        {
-            var sessoes = _context.Sessoes
-                .Where(s => s.Inicio > DateTime.UtcNow == "agendado")
-                .ToList();
-
-            return Ok(sessoes);
-        }
-
-
-
-        // POST: api/sessões
-        [HttpPost]
-        public IActionResult Cadastrar(SessoesDTO dto)
-        {
-            if (dto.Inicio <= dto.DateTime.UtcNow)
-                return BadRequest(" Data deve ser futura");
-
-            if (!_context.Filmes.Any(
-                       f => f.Id == dto.FilmeId))
-                return BadRequest("Filme não encontrado.");
-
-            if (!_context.Salas.Any(
-                s => s.Id == dto.SalaId))
-                return BadRequest("Sala não encontrada.");
-
-            var sessao = new Sessoes
-            {
-                Id = Guid.NewGuid(),
-                FilmeId = dto.FilmeId,
-                SalaId = dto.SalaId,
-                Inicio = dto.Inicio,
-                 
-            };
-
-            _context.Sessoes.Add(sessao);
-            _context.SaveChanges();
+            _repository.Cadastrar(sessao);
 
             return CreatedAtAction(
                 nameof(BuscarPorId),
                 new { id = sessao.Id },
-                sessao
+                Respostas(sessao)
+
             );
         }
 
-                
-            
 
-            // PUT: api/sessoes/id
-            [HttpPut("{id:guid}")]
-        public IActionResult Atualizar(
-                Guid id, SessoesDTO dto)
+
+        [HttpPut("{id:guid}")]
+        [Authorize(Roles = "ADMIN")]
+        public IActionResult Atualizar(Guid id, SessoesDTO dto)
         {
-            var sessoes = _context.Sessoes.Find(id);
+            if (_repository.BuscarPorId(id) == null)
+            {
+                return NotFound("Sessão não encontrada.");
+            }
 
-            if (sessoes == null)
-                return NotFound(" não encontrada");
+            if (_repository.PossuiReservas(id))
+            {
+                return Conflict("A sessão possui reservas.");
+            }
 
-            if (dto.Inicio <= dto.Datetime.UtcNow)
-                return BadRequest(" inválido");
+            if (dto.Inicio <= DateTime.UtcNow)
+            {
+                return BadRequest("Data inicial inválida.");
+            }
 
-            if (!_context.Filmes.Any(f => f.Id == dto.FilmeId))
+            if (dto.Fim <= dto.Inicio)
+            {
+                return BadRequest("Horário final inválido.");
+            }
+
+            if (!_repository.FilmeExiste(dto.FilmeId))
+            {
                 return BadRequest("Filme não encontrado.");
+            }
 
-            if (!_context.Salas.Any(s => s.Id == dto.SalaId))
+            if (!_repository.SalaExiste(dto.SalaId))
+            {
                 return BadRequest("Sala não encontrada.");
+            }
 
-            sessoes.Inicio = dto.Inicio;
-            sessoes.FilmeId = dto.FilmeId;
-            sessoes.SalaId = dto.SalaId;
+            if (dto.Preco != 0)
+            {
+                return BadRequest("A sessão deve ser gratuita.");
+            }
 
+            var sessao = new Sessoes
+            {
+                FilmeId = dto.FilmeId,
+                SalaId = dto.SalaId,
+                Inicio = dto.Inicio,
+                Fim = dto.Fim,
+                Preco = 0
+            };
 
-            _context.SaveChanges();
+            _repository.Atualizar(id, sessao);
 
             return NoContent();
         }
 
         // DELETE: api deleatr pelo ID
         [HttpDelete("{id:guid}")]
+        [Authorize(Roles = "ADMIN")]
         public IActionResult Excluir(Guid id)
         {
-            var sessoes = _context.Sessoes.Find(id);
+            if (_repository.BuscarPorId(id) == null)
+                return NotFound("Sessão não encontrada.");
 
-            if (sessoes == null)
-                return NotFound(" não encontrada");
+            if (_repository.PossuiReservas(id))
+                return Conflict("A sessão possui reservas.");
 
-       
+            _repository.Deletar(id);
 
-            _context.SaveChanges();
             return NoContent();
         }
-    }
-}
+
+
+
+
+        private static object Respostas(Sessoes sessao)
+        {
+            return new
+            {
+                sessao.Id,
+                sessao.FilmeId,
+                sessao.SalaId,
+                sessao.Inicio,
+                sessao.Fim,
+                sessao.Preco
+            };
+        } } }
+
+    
+
+
+
+
     

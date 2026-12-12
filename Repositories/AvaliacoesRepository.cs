@@ -23,7 +23,7 @@ namespace API_CINESENAI.Repositories
             }
 
             // GET - Buscar por ID
-            public Avaliacoes? BuscarPorId(int id)
+            public Avaliacoes? BuscarPorId(Guid id)
             {
                 return _context.Avaliacoes.Find(id);
             }
@@ -37,7 +37,7 @@ namespace API_CINESENAI.Repositories
 
             // PUT - Atualizar
             public void Atualizar(
-                int id, Avaliacoes avaliacoes)
+                Guid id, Avaliacoes avaliacoes)
             {
                 var avaliacaoBuscada =
                     _context.Avaliacoes.Find(id);
@@ -55,7 +55,7 @@ namespace API_CINESENAI.Repositories
             }
 
             // DELETE - Excluir
-            public void Deletar(int id)
+            public void Deletar(Guid id)
             {
                 var avaliacaoBuscada =
                     _context.Avaliacoes.Find(id);

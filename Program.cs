@@ -9,8 +9,7 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers(o =>
-    o.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true);
+
 
 // Swagger com o botão Authorize (cadeado) para colar o token
 builder.Services.AddSwaggerGen(options =>
@@ -68,6 +67,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         builder.Configuration.GetConnectionString(
         "DefaultConnection")));
 
+
+builder.Services.AddControllers();
+builder.Services.AddAuthorization();
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -81,7 +83,9 @@ app.UseHttpsRedirection();
 app.UseStaticFiles(); // serve as imagens de wwwroot/imagens
 
 app.UseAuthentication();
+
 app.UseAuthorization();
+
 
 app.MapControllers();
 

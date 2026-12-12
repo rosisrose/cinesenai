@@ -8,13 +8,13 @@ namespace API_CINESENAI.Interfaces
         
             List<Avaliacoes> Listar();
 
-            Avaliacoes? BuscarPorId(int id);
+            Avaliacoes? BuscarPorId(Guid id);
 
             void Cadastrar(Avaliacoes avaliacoes);
 
-            void Atualizar(int id, Avaliacoes avaliacoes);
+            void Atualizar(Guid id, Avaliacoes avaliacoes);
 
-            void Deletar(int id);
+            void Deletar(Guid id);
         }
  }
 
